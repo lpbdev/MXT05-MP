@@ -1509,12 +1509,17 @@ extern double* eye(int n)
  * order (fortran convention) if state x[i]==0.0, not updates state
  * x[i]/P[i+i*n]
  *-----------------------------------------------------------------------------*/
+#define NIS 1
 extern int filter(
     rtk_t* rtk, double* x, double* P, double* H, double* v, double* R, int n, int m, double* xp,
     double* Pp
 )
 {
     int info, i;
+    double *S=NULL,*HK=NULL;
+    int j=0;
+    double nis=0.0, vpost_i;
+
     memset(rtk->F, 0, sizeof(double) * NY * NX);
     memset(rtk->K, 0, sizeof(double) * NY * NX);
     double *F = rtk->F, *K = rtk->K, *I = rtk->I;
@@ -1522,8 +1527,24 @@ extern int filter(
     matcpy(xp, x, n, 1);
     matmul("NN", n, m, n, 1.0, P, H, 0.0, F); /* Q=H'*P*H+R */
     matmul("TN", m, m, n, 1.0, H, F, 1.0, R);
+
+
+#ifdef NIS
+    S = mat(m,m);
+    matcpy(S,R,m,m);
+#endif 
+
     if (!(info = matinvLambda(rtk, R, m)))
     {
+#ifdef NIS 
+        /* ---- NIS = v' * S^-1 * v ---- */
+        for (i=0;i<m;i++) {
+            double qv=0.0;
+            for (j=0;j<m;j++) qv += R[i+j*m]*v[j];
+            nis += v[i]*qv;
+        }
+#endif 
+
         matmul("NN", n, m, m, 1.0, F, R, 0.0, K);  /* K=P*H*Q^-1 */
         matmul("NN", n, 1, m, 1.0, K, v, 1.0, xp); /* xp=x+K*v */
 
@@ -1536,7 +1557,30 @@ extern int filter(
 
         matmul("NT", n, n, m, -1.0, K, H, 1.0, I); /* Pp=(I-K*H')*P */
         matmul("NN", n, n, n, 1.0, I, P, 0.0, Pp);
+#ifdef NIS 
+        /* ---- 逐观测 trace：新息、归一化新息、后验残差 ---- */
+        HK = mat(m,n);
+        matmul("NN",m,n,n,1.0,H,K,0.0,HK);  /* HK = H*K           */
+
+        trace(2,"FILTER_DIAG,m,%d, n,%d,NIS,%.4f, nis/n, %.2f\n", m, n, nis, nis/m);
+        for (i=0;i<m;i++) {
+            double s_ii = S[i+i*m];
+            double std  = s_ii>0.0 ? sqrt(s_ii) : 0.0;
+            double norm = std>0.0 ? v[i]/std : 0.0;
+            double hk_v = 0.0;
+            for (j=0;j<n;j++) hk_v += HK[i+j*m]*v[j];
+            vpost_i = v[i] - hk_v;
+            trace(2,"filter_(), obs[%d] v=%12.4f sigma=%8.4f v/sigma=%7.3f vpost=%12.4f\n",
+                  i, v[i], std, norm, vpost_i);
+        }
+        free(HK);
+#endif
+
     }
+
+#ifdef NIS 
+    free(S);
+#endif
     return info;
 }
 
