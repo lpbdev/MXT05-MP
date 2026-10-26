@@ -2484,7 +2484,6 @@ int main(int argc, char** argv)
 
             cfgfile                    = argv[i++];
             g_cfgOpt.smoothWindowsTime = atof(cfgfile);
-            g_cfgOpt.smoothWindowsTime -= 1;
             printf("smoothWindowsTime:%.2f\n", g_cfgOpt.smoothWindowsTime);
 
             cfgfile               = argv[i++];
