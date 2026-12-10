@@ -524,7 +524,7 @@ extern void satposs(
         /* satellite clock bias by broadcast ephemeris */
         if (!ephclk(time[i], teph, obs[i].sat, &g_nav, &dt))
         {
-            // trace(0x04, "no satellite clock sys=%d prn=%d\n", sys, prn);
+            trace(0x04, "no satellite clock sys=%d sat=%d\n", sys, obs[i].sat);
             continue;
         }
         time[i] = timeadd(time[i], -dt);
@@ -534,7 +534,7 @@ extern void satposs(
                 time[i], teph, obs[i].sat, ephopt, &g_nav, rs + i * 6, dts + i * 2, var + i, svh + i
             ))
         {
-            // trace(0x04, "satellite position error sat=%d\n", obs[i].sat);
+            trace(0x04, "satellite position error sat=%d\n", obs[i].sat);
             continue;
         }
         // if no precise clock available, use broadcast clock instead

@@ -9,7 +9,7 @@ ifeq ($(OS), Windows_NT)
 	LDFLAGS = -lm  -lwinmm -lpthread -lws2_32
 else
 	LDFLAGS = -lm -lpthread -lopenblas
-	DFFLAGS    = -DENACMP -DLAPACK
+	OPTS    = -DENACMP -DLAPACK
 endif
 
 

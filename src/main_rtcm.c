@@ -300,11 +300,15 @@ extern int decoderaw(rtksvr_t* svr, int index)
             updatesvr(svr, ret, obs, index, fobs);
             if (index == 0)
             {
-                trace(2, "decoderaw: index,%d,ret,%d,nobs,%d,time,%d,%d,%d,%d\n", index, ret, obs->n,
-                    obs->data[0].time.time, obs->acc_warn[0], obs->acc_warn[1], obs->acc_warn[2]);
+                trace(
+                    2, "decoderaw: index,%d,ret,%d,nobs,%d,time,%d,%d,%d,%d\n", index, ret, obs->n,
+                    obs->data[0].time.time, obs->acc_warn[0], obs->acc_warn[1], obs->acc_warn[2]
+                );
                 svr->rtk.sol.has_acc = svr->rtcm[index].has_acc;
-                for (int k = 0; k < 3; k++){
-                    if (obs->acc_warn[k] == 1){
+                for (int k = 0; k < 3; k++)
+                {
+                    if (obs->acc_warn[k] == 1)
+                    {
                         svr->rtk.sol.acc_warn_time[k] = obs->data[0].time;
                     }
                     svr->rtk.sol.acc_warn[k] = obs->acc_warn[k];
@@ -1078,17 +1082,6 @@ static void* rtksvrthread(void* arg)
             for (j = 0; j < n; j++)
             {
                 obs2ssat(svr->rtk.ssat + obs[j].sat - 1, obs + j);
-
-                // trace(2,"SKYSAT:%d,obs[%d],%d,%d,%d,%d,%d,%d\n",obs[j].sat,j,
-                //     svr->rtk.ssat[obs[j].sat - 1].SNR[0],
-                //     svr->rtk.ssat[obs[j].sat - 1].SNR[1],
-                //     svr->rtk.ssat[obs[j].sat - 1].SNR[2],
-                //     svr->rtk.ssat[obs[j].sat - 1].SNR[3],
-                //     svr->rtk.ssat[obs[j].sat - 1].SNR[4],
-                //     svr->rtk.ssat[obs[j].sat - 1].SNR[5]);
-
-                // trace(2,"SKYSNR:%d,obs[%d],%d,%d,%d,%d,%d,%d\n",obs[j].sat,j,obs[j].SNR[0],obs[j].SNR[1],obs[j].SNR[2],obs[j].SNR[3],obs[j].SNR[4],obs[j].SNR[5]);
-                // trace(2,"SKYCOD:%d,obs[%d],%d,%d,%d,%d,%d,%d\n",obs[j].sat,j,obs[j].code[0],obs[j].code[1],obs[j].code[2],obs[j].code[3],obs[j].code[4],obs[j].code[5]);
             }
         }
         qobs.n = 0;
