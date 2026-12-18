@@ -41,7 +41,7 @@ char          configFileFath[MAXSTRPATH] = {0};
 char          tcpFileFath[MAXSTRPATH]    = {0};
 
 char   logFileSizeName[1024] = {0};
-double logFileSize           = 100;
+double logFileSize           = 10;
 int    logFileNum            = 2;
 double writeConfigTime       = 5;
 double writeDugTime          = 1;
@@ -1174,8 +1174,9 @@ static int decodeConfig(rtksvr_t* svr, cfgopt_t* cfgOpt, char* buff)
     }
     if (logFileSize <= 0)
     {
-        logFileSize = 100;
+        logFileSize = 10;
     }
+    tracesetsize((int)logFileSize);
 
     json_data_tmp = cJSON_GetObjectItem(json, "logFileNum");
     if (json_data_tmp == NULL)
@@ -1855,6 +1856,7 @@ static void* rtksvrthread(void* arg)
             }
             if (n != 0)
             {
+                trace(2,"buff2,%s\n",buff2);
                 decodeConfig(svr, &g_cfgOpt, buff2);
                 traceconfig();
 
@@ -2241,6 +2243,7 @@ static void* rtksvrthread(void* arg)
                     sprintf(ackBuff, "ack,update origin\n");
                     strwrite(&svr->stream[2], (uint8_t*)ackBuff, strlen(ackBuff));
                 }
+
                 time2str(time, s1, 3);
                 if (outsol(NULL, &svr->rtk, &svr->rtk.sol, svr->rtk.rb, &sopt))
                 {
@@ -2455,7 +2458,12 @@ int main(int argc, char** argv)
                 cfgfile = argv[i];
                 strcpy(strpath[i - 1], cfgfile);
                 printf("%s\n", strpath[i - 1]);
-                strtype[i - 1] = STR_NTRIPCLI;
+
+                if(!strncmp(strpath[i-1],"127",3)){
+                    strtype[i - 1] = STR_TCPCLI;
+                }else{
+                    strtype[i - 1] = STR_NTRIPCLI;
+                }
             }
 
             cfgfile                    = argv[i++];
@@ -2647,6 +2655,7 @@ int main(int argc, char** argv)
     char tracefile[1024] = "";
     sprintf(tracefile, "%s", logfile);
     traceopen(tracefile);
+    tracesetsize(10);
     printf("TRACE LEVEL: %d\n", 4);
     tracelevel(4);
 
