@@ -1567,7 +1567,9 @@ int main(int argc, char** argv)
 
     char logfile[1024];
     sprintf(logfile, "%s/rtk.log", svr.rtk.path);
-    logopen(logfile, 0);  // 1M log  for test
+    traceopen(logfile);  // 1M log  for test
+    tracelevel(4);
+    tracesetsize(400);
 
     /* open pos filter */
     svr.rtk.sol.window[0].nmax = (int)2 * 60 / svr.rtk.opt.timeInterval;

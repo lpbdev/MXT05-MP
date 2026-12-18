@@ -54,8 +54,6 @@ unsigned char g_baseObsBuffFull          = 0;
 
 double g_gpsLam[NFREQ] = {CLIGHT / FREQ1, CLIGHT / FREQ2, CLIGHT / FREQ5};
 double g_galLam[NFREQ] = {CLIGHT / FREQ1, CLIGHT / FREQ7, CLIGHT / FREQ5};
-// double g_bdsLam[NFREQ] = { CLIGHT / FREQ1_CMP, CLIGHT / FREQ2_CMP, CLIGHT /
-// FREQ3_CMP,CLIGHT / FREQB1C_CMP ,CLIGHT / FREQB2a_CMP ,CLIGHT / FREQB2b_CMP };
 double g_bdsLam[NFREQ] = {CLIGHT / FREQ1_CMP,   CLIGHT / FREQ3_CMP,
                           CLIGHT / FREQB2a_CMP, CLIGHT / FREQB2b_CMP,
                           CLIGHT / FREQB1C_CMP, CLIGHT / FREQ2_CMP};  // FREQB2a_CMP
