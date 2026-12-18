@@ -2229,20 +2229,6 @@ static void* rtksvrthread(void* arg)
                     time = gpst2utc(time);
                     time.time += 3600 * 8;
                 }
-                if (svr->rtk.enuWindwoIndex[0] * (double)svr->rtk.opt.timeInterval >=
-                        (double)svr->rtk.opt.smoothWindowsTime * 3600.0 &&
-                    rebootFlag == 0)
-                {
-                    char ackBuff[128] = {0};
-                    // rebootFlag=1;
-                    trace(
-                        4, "enuWindwoIndex:%d,timeInterval:%.2f,smoothWindowsTime:%.2f\n",
-                        svr->rtk.enuWindwoIndex[0], svr->rtk.opt.timeInterval,
-                        svr->rtk.opt.smoothWindowsTime
-                    );
-                    sprintf(ackBuff, "ack,update origin\n");
-                    strwrite(&svr->stream[2], (uint8_t*)ackBuff, strlen(ackBuff));
-                }
 
                 time2str(time, s1, 3);
                 if (outsol(NULL, &svr->rtk, &svr->rtk.sol, svr->rtk.rb, &sopt))
@@ -2874,7 +2860,6 @@ int main(int argc, char** argv)
     {
         rebootFlag = 0;
     }
-
 
     sopt.posf    = 2;  // 0:SOLF_LLH  1:SOLF_XYZ  2:SOLF_ENU  3:SOLF_NMEA 4 SOLF_ORI
     sopt.times   = 3;  // 0:GPS时间 1：UTC  2：TIMES_JST  3：北京时间
