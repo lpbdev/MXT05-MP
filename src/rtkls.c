@@ -448,7 +448,7 @@ static int rescode(
                 var[nv] = rtk->ssat[sat1 - 1].Ri + rtk->ssat[sat2 - 1].Ri;
                 // var[nv] = Ri + Rj;
                 trace(
-                    2, "RiRj: f,%d,%10.6f, %10.6f, %10.6f, %10.6f\n", Ri, Rj,
+                    2, "RiRj: f,%d,%10.6f, %10.6f, %10.6f, %10.6f\n", f,Ri, Rj,
                     rtk->ssat[sat1 - 1].Ri, rtk->ssat[sat2 - 1].Ri
                 ),
 

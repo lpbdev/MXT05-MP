@@ -4364,7 +4364,12 @@ extern int rtkpos(rtk_t* rtk, obsd_t* obs, int n)
             rtk->sol.window[2].var[k]   = 0.0;  // sol->window[0].var[i];
             rtk->sol.window[2].std[k]   = 0.0;  // sol->window[0].std[i];
             rtk->sol.window[2].sumX2[k] = 0.0;  // sol->window[0].sumX2[i];
-                                                //trace(2, "wjump,%d,%.4f\n", sol->window[0].jumpflag[i], sol->window[2].ave[i]);
+
+            rtk->sol.acc_warn[0]=0;
+            rtk->sol.acc_warn[1]=0;
+            rtk->sol.acc_warn[2]=0;
+
+            memset(rtk->sol.acc_warn_time,0, sizeof(gtime_t));
 
             trace(2, "reset rtk,%d,%d,%d\n",rtk->sol.window[0].jumpflag[0],rtk->sol.window[0].jumpflag[1],rtk->sol.window[0].jumpflag[2]);
         }
@@ -4594,8 +4599,7 @@ extern int rtkpos(rtk_t* rtk, obsd_t* obs, int n)
             rtk->sol.age = (float)timediff(rtk->sol.time, rtk->solb.time);
             if (fabs(rtk->sol.age) > rtk->opt.maxtdiff)
             {
-                trace(
-                    0x02, "age=%f\t sol.time=%d\t solb.time=%d\t \n", rtk->sol.age,
+                trace(0x02, "age=%f\t sol.time=%d\t solb.time=%d\t \n", rtk->sol.age,
                     (int)rtk->sol.time.time, (int)rtk->solb.time.time
                 );
                 resetRtk(rtk, SOLQ_SINGLE);

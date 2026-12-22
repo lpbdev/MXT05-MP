@@ -2621,7 +2621,7 @@ extern int outsols(
     }
     timeu = opt->timeu < 0 ? 0 : (opt->timeu > 20 ? 20 : opt->timeu);
     time  = sol->time;
-    // trace(4, "opt->times=%d opt->posf=%d\n", opt->times, opt->posf);
+    trace(4, "opt->times=%d opt->posf=%d\n", opt->times, opt->posf);
     if (opt->times == TIMES_UTC)
     {
         time = gpst2utc(time);

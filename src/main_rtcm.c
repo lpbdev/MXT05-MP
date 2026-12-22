@@ -56,8 +56,9 @@ unsigned char g_baseObsBuffFull          = 0;
 
 double g_gpsLam[NFREQ] = {CLIGHT / FREQ1, CLIGHT / FREQ2, CLIGHT / FREQ5};
 double g_galLam[NFREQ] = {CLIGHT / FREQ1, CLIGHT / FREQ7, CLIGHT / FREQ5};
-double g_bdsLam[NFREQ] = {CLIGHT / FREQ1_CMP,   CLIGHT / FREQ3_CMP,   CLIGHT / FREQB2a_CMP,
-                          CLIGHT / FREQB2b_CMP, CLIGHT / FREQB1C_CMP, CLIGHT / FREQ2_CMP};
+double g_bdsLam[NFREQ] = {CLIGHT / FREQ1_CMP,   CLIGHT / FREQ3_CMP,
+                          CLIGHT / FREQB2a_CMP, CLIGHT / FREQB2b_CMP,
+                          CLIGHT / FREQB1C_CMP, CLIGHT / FREQ2_CMP};
 
 double        g_gloLam[MAXPRNGLO][NFREQ] = {0.0};
 obsd_t        g_preBaseObsRtk[MAXOBS];
@@ -221,6 +222,7 @@ static void updatesvr(rtksvr_t* svr, int ret, obs_t* obs, int index, int iobs)
 
     if (ret == 1)
     { /* observation data */
+        trace( 4, "update_obs, %s, %d, %d, %d\n", time_str(obs->data[0].time, 0), obs->n, index, iobs);
         if (iobs < 128)
         {
             for (i = 0; i < obs->n; i++)
@@ -289,6 +291,18 @@ extern int decoderaw(rtksvr_t* svr, int index)
             }
             ret = input_rtcm3(svr->rtcm + index, buff);
             obs = &svr->rtcm[index].obs;
+
+
+            if(index==0){
+                svr->rtk.sol.has_acc = svr->rtcm[index].has_acc;
+                for(int k=0;k<3;k++){
+                    if(svr->rtcm[index].acc_warn[k] == 1){
+                        svr->rtk.sol.acc_warn_time[k] = svr->rtcm[index].acc_warn_time[k];
+                        svr->rtk.sol.acc_warn[k] = svr->rtcm[index].acc_warn[k];
+                    }
+                }
+            }
+
             if (ret != 0)
             {
                 // printf("decode rtcm3 index=%d ok\n",index);
@@ -298,18 +312,7 @@ extern int decoderaw(rtksvr_t* svr, int index)
         if (ret > 0)
         {
             updatesvr(svr, ret, obs, index, fobs);
-            if (index == 0)
-            {
-                trace(2, "decoderaw: index,%d,ret,%d,nobs,%d,time,%d,%d,%d,%d\n", index, ret, obs->n,
-                    obs->data[0].time.time, obs->acc_warn[0], obs->acc_warn[1], obs->acc_warn[2]);
-                svr->rtk.sol.has_acc = svr->rtcm[index].has_acc;
-                for (int k = 0; k < 3; k++){
-                    if (obs->acc_warn[k] == 1){
-                        svr->rtk.sol.acc_warn_time[k] = obs->data[0].time;
-                    }
-                    svr->rtk.sol.acc_warn[k] = obs->acc_warn[k];
-                }
-            }
+
             // char id[4];
             // satno2id(obs->data[0].sat, id);
             // trace(2,"decoderaw: %d, %s, %d\n", obs->n,id,obs->data[0].sat);
@@ -340,8 +343,9 @@ static void outDnyResult(rtksvr_t* svr, char** pbuff, char* s1, unsigned char in
     {
         *pbuff += sprintf(
             *pbuff,
-            "pos,%s,%d,%d,%.4lf,%.4lf,%.4lf,%.4lf,%.4lf,%.4lf,%.4lf,%.4lf,%.4lf,%.4lf,%.4lf,%.4lf,%"
-            ".6lf,%.6lf,%.6lf,%.6lf,%.6lf,%.6lf,%.4lf,%.4lf,%.4lf,%d;",
+            "pos,%s,%d,%d,%.9lf,%.9lf,%.9lf,%.9lf,%.9lf,%.9lf,%.9lf,%.9lf,%.9lf,%."
+            "9lf,%.9lf,%.9lf,%.6lf,%.6lf,%.6lf,%.6lf,%.6lf,%.6lf,%.4lf,%.4lf,%.4lf,"
+            "%d;",
             s1, svr->rtk.sol.stat, svr->rtk.sol.ns[0], svr->rtk.sol.rr_original[0],
             svr->rtk.sol.rr_original[1], svr->rtk.sol.rr_original[2], svr->rtk.sol.enu_original[0],
             svr->rtk.sol.enu_original[1], svr->rtk.sol.enu_original[2], svr->rtk.sol.rr_filer[0],
@@ -355,8 +359,9 @@ static void outDnyResult(rtksvr_t* svr, char** pbuff, char* s1, unsigned char in
     {
         *pbuff += sprintf(
             *pbuff,
-            "pos,%s,%d,%d,%.4lf,%.4lf,%.4lf,%.4lf,%.4lf,%.4lf,%.4lf,%.4lf,%.4lf,%.4lf,%.4lf,%.4lf,%"
-            ".6lf,%.6lf,%.6lf,%.6lf,%.6lf,%.6lf,%.4lf,%.4lf,%.4lf,%d;",
+            "pos,%s,%d,%d,%.9lf,%.9lf,%.9lf,%.9lf,%.9lf,%.9lf,%.9lf,%.9lf,%.9lf,%."
+            "9lf,%.9lf,%.9lf,%.6lf,%.6lf,%.6lf,%.6lf,%.6lf,%.6lf,%.4lf,%.4lf,%.4lf,"
+            "%d;",
             s1, svr->rtk.sol.stat, svr->rtk.sol.ns[0], svr->rtk.sol.rr_filer[0],
             svr->rtk.sol.rr_filer[1], svr->rtk.sol.rr_filer[2], svr->rtk.sol.enu[0],
             svr->rtk.sol.enu[1], svr->rtk.sol.enu[2], svr->rtk.sol.rr_filer[0],
@@ -1566,7 +1571,7 @@ int main(int argc, char** argv)
     }
 
     char logfile[1024];
-    sprintf(logfile, "%s/rtk.log", svr.rtk.path);
+    sprintf(logfile, "%s/rtk.log", outDir);
     traceopen(logfile);  // 1M log  for test
     tracelevel(4);
     tracesetsize(400);

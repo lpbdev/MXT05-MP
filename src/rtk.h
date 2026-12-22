@@ -615,7 +615,6 @@ typedef struct
 {
     int     n, nmax;  // number of observation data/allocated
     obsd_t* data;     /* observation data records */
-    int            acc_warn[3];
 } obs_t;
 typedef struct
 {
@@ -880,6 +879,8 @@ typedef struct
     unsigned int   word;                /* word buffer for rtcm 2 */
     char           opt[256];            /* RTCM dependent options */
     uint8_t has_acc;
+    int            acc_warn[3];
+    gtime_t acc_warn_time[3];
 } rtcm_t;
 
 typedef struct

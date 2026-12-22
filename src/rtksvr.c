@@ -284,9 +284,7 @@ static void updatesvr(rtksvr_t* svr, int ret, obs_t* obs, int index, int iobs)
 
     if (ret == 1)
     { /* observation data */
-        trace(
-            4, "update_obs, %s, %d, %d, %d\n", time_str(obs->data[0].time, 0), obs->n, index, iobs
-        );
+        trace( 4, "update_obs, %s, %d, %d, %d\n", time_str(obs->data[0].time, 0), obs->n, index, iobs);
 
         if (iobs < 128)
         {
@@ -348,9 +346,22 @@ extern int decoderaw(rtksvr_t* svr, int index)
     {
         if (svr->format[index] == STRFMT_RTCM3)
         {
+
             svr->rtcm[index].rcv = index;
             ret                  = input_rtcm3(svr->rtcm + index, svr->buff[index][i]);
             obs                  = &svr->rtcm[index].obs;
+            
+
+            if(index==0){
+                svr->rtk.sol.has_acc = svr->rtcm[index].has_acc;
+                for(int k=0;k<3;k++){
+                    if(svr->rtcm[index].acc_warn[k] == 1){
+                        svr->rtk.sol.acc_warn_time[k] = svr->rtcm[index].acc_warn_time[k];
+                        svr->rtk.sol.acc_warn[k] = svr->rtcm[index].acc_warn[k];
+                    }
+                }
+            }
+
             if (ret != 0)
             {
                 trace(
@@ -364,17 +375,6 @@ extern int decoderaw(rtksvr_t* svr, int index)
         if (ret > 0)
         {
             updatesvr(svr, ret, obs, index, fobs);
-            if(index==0){
-                trace(2, "decoderaw: index,%d,ret,%d,nobs,%d,time,%d,%d,%d,%d\n", 
-                    index, ret, obs->n, obs->data[0].time.time,obs->acc_warn[0],obs->acc_warn[1],obs->acc_warn[2]);
-                svr->rtk.sol.has_acc = svr->rtcm[index].has_acc;
-                for(int k=0;k<3;k++){
-                    if(obs->acc_warn[k] == 1){
-                        svr->rtk.sol.acc_warn_time[k] = obs->data[0].time;
-                    }
-                    svr->rtk.sol.acc_warn[k] = obs->acc_warn[k];
-                }
-            }
         }
         /* observation data received */
         if (ret == 1)

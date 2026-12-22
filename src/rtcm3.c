@@ -2173,6 +2173,7 @@ static int datrange(double a, double b1, double b2)
 /* decode type 4070: proprietary message MengXing Corp  -----------------*/
 static int decode_type4070(rtcm_t* rtcm)
 {
+    trace(2,"rtcm->rcv=%d\n",rtcm->rcv);
     if (rtcm->rcv == 1)
     {
         return 0;
@@ -2183,13 +2184,11 @@ static int decode_type4070(rtcm_t* rtcm)
         int32_t i;
         float   f;
     } acc_x, acc_y, acc_z;
+
     int acc_cnt[3] = {0, 0, 0};
+    gtime_t acc_time[3]={0.0};
 
     trace(2, "start4070\n");
-    for (int k = 0; k < 3; k++)
-    {
-        rtcm->obs.acc_warn[k] = 0;
-    }
     int    week = 0;
     double tow  = 0.0;
     tow         = time2gpst(rtcm->time, &week);
@@ -2220,47 +2219,54 @@ static int decode_type4070(rtcm_t* rtcm)
                 2, "decode_type4070, %s,%d,%d,k,%d,%d,ms,%.2f,%.4f,%.4f,%.4f\n", time_str(tt, 3),
                 subtype, typelen, k, week, ms / 1000.0, acc_x.f, acc_y.f, acc_z.f
             );
-            if (fabs(acc_x.f) > 50 && fabs(acc_x.f) < 400)
+            if (fabs(acc_x.f) > 30 && fabs(acc_x.f) < 1000)
             {
                 acc_cnt[0]++;
+                acc_time[0]=tt;
             }
             else
             {
             }
-            if ((fabs(acc_y.f) > 50 && fabs(acc_y.f) < 400))
+            if ((fabs(acc_y.f) > 30 && fabs(acc_y.f) < 1000))
             {
                 acc_cnt[1]++;
+                acc_time[1]=tt;
             }
             else
             {
             }
 
-            if (fabs(acc_z.f) > 50 && fabs(acc_z.f) < 400)
+            if (fabs(acc_z.f) > 30 && fabs(acc_z.f) < 1000)
             {
                 acc_cnt[2]++;
+                acc_time[2]=tt;
             }
             else
             {
             }
             trace(2, "acc_warn, %s,%d,%d,k,%d,%d,ms,%.2f,%d,%d,%d\n", time_str(tt, 3), subtype,
-                typelen, k, week, ms / 1000.0, rtcm->obs.acc_warn[0], rtcm->obs.acc_warn[1], rtcm->obs.acc_warn[2]);
+                typelen, k, week, ms / 1000.0, acc_cnt[0], acc_cnt[1], acc_cnt[2]);
         }
     }
 
-    if (acc_cnt[0] > 2 && acc_cnt[1] > 2)
+    if (acc_cnt[0] > 1 && acc_cnt[1] > 1)
     {
-        rtcm->obs.acc_warn[0] = 1;
-        rtcm->obs.acc_warn[1] = 1;
+        rtcm->acc_warn[0] = 1;
+        rtcm->acc_warn[1] = 1;
+
+        rtcm->acc_warn_time[0] = acc_time[0];
+        rtcm->acc_warn_time[1] = acc_time[1];
     }
-    if (acc_cnt[2] > 2)
+    if (acc_cnt[2] > 1)
     {
-        rtcm->obs.acc_warn[2] = 1;
+        rtcm->acc_warn[2] = 1;
+        rtcm->acc_warn_time[2] = acc_time[2];
     }
 
     trace(2, "acc_warn, acc_warn,%d,%d,%d,\n", 
-            rtcm->obs.acc_warn[0],
-            rtcm->obs.acc_warn[1],
-            rtcm->obs.acc_warn[2]
+            rtcm->acc_warn[0],
+            rtcm->acc_warn[1],
+            rtcm->acc_warn[2]
     );
     return 0;
 }
@@ -2374,7 +2380,12 @@ extern int decode_rtcm3(rtcm_t* rtcm)
 extern int input_rtcm3(rtcm_t* rtcm, unsigned char data)
 {
     // trace(5, "input_rtcm3: data=%02x\n", data);
-
+    for (int k = 0; k < 3; k++)
+    {
+        rtcm->acc_warn[k] = 0;
+        rtcm->acc_warn_time[k].time=0;
+    }
+  
     /* synchronize frame */
     if (rtcm->nbyte == 0)
     {
