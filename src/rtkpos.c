@@ -4365,11 +4365,9 @@ extern int rtkpos(rtk_t* rtk, obsd_t* obs, int n)
             rtk->sol.window[2].std[k]   = 0.0;  // sol->window[0].std[i];
             rtk->sol.window[2].sumX2[k] = 0.0;  // sol->window[0].sumX2[i];
 
-            rtk->sol.acc_warn[0]=0;
-            rtk->sol.acc_warn[1]=0;
-            rtk->sol.acc_warn[2]=0;
+            rtk->sol.acc_warn[k]=0;
 
-            memset(rtk->sol.acc_warn_time,0, sizeof(gtime_t));
+            memset(rtk->sol.acc_warn_time+k,0, sizeof(gtime_t));
 
             trace(2, "reset rtk,%d,%d,%d\n",rtk->sol.window[0].jumpflag[0],rtk->sol.window[0].jumpflag[1],rtk->sol.window[0].jumpflag[2]);
         }
