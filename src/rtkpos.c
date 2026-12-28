@@ -4327,6 +4327,7 @@ extern int rtkpos(rtk_t* rtk, obsd_t* obs, int n)
 
 
 #if 1
+#if 0
     int acc_warn[3]={0};
     for (int k = 0; k < 3; k++)
     {
@@ -4344,6 +4345,8 @@ extern int rtkpos(rtk_t* rtk, obsd_t* obs, int n)
         rtk->sol.acc_warn[1]=1;
         rtk->sol.acc_warn[2]=1;
     }
+#endif
+
     for (int k = 0; k < 3; k++)
     {
         double difftime = fabs(timediff(rtk->sol.time, rtk->sol.acc_warn_time[k]));
@@ -4351,15 +4354,13 @@ extern int rtkpos(rtk_t* rtk, obsd_t* obs, int n)
         // if (rtk->sol.acc_warn[k]==1){
         //     rtk->sol.window[0].jumpflag[k] =1;
         // }
-        if (rtk->sol.acc_warn[k]==1 && rtk->sol.window[0].jumpflag[k]!=0 )
+        if (rtk->sol.acc_warn[k]==1  && rtk->sol.window[0].jumpflag[k]!=0  )
         {
             resetRtk(rtk, SOLQ_NONE);
-            rtk->sol.rr[0] = rtk->sol.rr[1] = rtk->sol.rr[2] = 0.0;
-            rtk->sol.fixxyz[0] = rtk->sol.fixxyz[1] = rtk->sol.fixxyz[2] = 0.0;
-            
-            rtk->sol.rr_smooth_cnt = 0;
 
-            rtk->sol.window[2].  n[k] = 0;  // sol->window[0].n;
+            rtk->sol.rr[0] = rtk->sol.rr[1] = rtk->sol.rr[2] = 0.0;
+
+            rtk->sol.window[2].  n[k]   = 0;  // sol->window[0].n;
             rtk->sol.window[2].ave[k]   = rtk->sol.window[2].ave[k] + rtk->sol.jump[k];
             rtk->sol.window[2].var[k]   = 0.0;  // sol->window[0].var[i];
             rtk->sol.window[2].std[k]   = 0.0;  // sol->window[0].std[i];
@@ -4371,13 +4372,19 @@ extern int rtkpos(rtk_t* rtk, obsd_t* obs, int n)
 
             trace(2, "reset rtk,%d,%d,%d\n",rtk->sol.window[0].jumpflag[0],rtk->sol.window[0].jumpflag[1],rtk->sol.window[0].jumpflag[2]);
         }
+        if(rtk->sol.acc_warn[k]==1)
+        {
+            rtk->sol.fixxyz[0] = rtk->sol.fixxyz[1] = rtk->sol.fixxyz[2] = 0.0;
+            rtk->sol.rr_smooth_cnt = 0;
+        }
         trace(2, "Acc jump%d, %s, %.4f, %.4f, %.4f,%d, %d\n", k, ts1, rtk->sol.jump[k], rtk->sol.tmpjump[k],
             rtk->sol.window[2].ave[k], rtk->sol.window[0].jumpflag[k], rtk->sol.acc_warn[k]);
     }
-    for (int k = 0; k < 3; k++)
-    {
-        rtk->sol.acc_warn_pre[k]=acc_warn[k];
-    }
+
+    // for (int k = 0; k < 3; k++)
+    // {
+    //     rtk->sol.acc_warn_pre[k]=acc_warn[k];
+    // }
 #endif
 
 
