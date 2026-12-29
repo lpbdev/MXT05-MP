@@ -220,6 +220,7 @@ static void udpos(rtk_t* rtk, double tt)
     {
         var = 900;
     }
+    var = 900;
     if (rtk->opt.mode == PMODE_DGPS)
     {
         for (i = 0; i < 3; i++)
@@ -4738,7 +4739,7 @@ extern int rtkpos(rtk_t* rtk, obsd_t* obs, int n)
             if (lsqstat != 0)
                 rtk->fix_state = 0;
         }
-        trace(2, "kalman rtk->x, 04, ");         tracemat(2, rtk->x,1,6,14,4);
+        trace(2, "kalman rtk->x, 04, %d\n",rtk->sol.stat);         tracemat(2, rtk->x,1,6,14,4);
 
         if (rtk->sol.rr_lsq[0] != 0.0 && rtk->sol.rr_lsq[1] != 0.0 &&
         rtk->sol.rr_lsq[2] != 0.0 && (rtk->sol.nsLsq - rtk->sol.nsLsqPre) >=
@@ -4759,7 +4760,7 @@ extern int rtkpos(rtk_t* rtk, obsd_t* obs, int n)
             rtk->opt.maxDelSat); rtk->sol.stat = SOLQ_FLOAT;
         }
     }
-    trace(2, "kalman rtk->x, 05, ");         tracemat(2, rtk->x,1,6,14,4);
+    trace(2, "kalman rtk->x, 05, %d\n", rtk->sol.stat);         tracemat(2, rtk->x,1,6,14,4);
 
     if (rtk->sol.stat == SOLQ_FIX)
     {
@@ -4770,7 +4771,7 @@ extern int rtkpos(rtk_t* rtk, obsd_t* obs, int n)
                  fabs(rtk->sol.fixxyz[2] - rtk->sol.rr[2]) > 0.2) &&
                 rtk->sol.rr_smooth_cnt > (int)((3600.0 - 1) / rtk->opt.timeInterval))
             {
-                rtk->sol.stat = SOLQ_FLOAT;
+                // rtk->sol.stat = SOLQ_FLOAT;
                 fixErrorCnt++;
                 if (fixErrorCnt > 10)
                 {
@@ -4782,7 +4783,7 @@ extern int rtkpos(rtk_t* rtk, obsd_t* obs, int n)
                     trace(0x04, "error fixErrorCnt:%d\n", fixErrorCnt);
                 }
                 trace(0x04, "warnning fixErrorCnt:%d\n", fixErrorCnt);
-                rtk->sol.stat = SOLQ_FLOAT;
+                // rtk->sol.stat = SOLQ_FLOAT;
             }
             else
             {
@@ -4790,10 +4791,10 @@ extern int rtkpos(rtk_t* rtk, obsd_t* obs, int n)
             }
         }
     }
-    if (rtk->fixCheckCnt > 0)
-    {
-        rtk->sol.stat = SOLQ_FLOAT;
-    }
+    // if (rtk->fixCheckCnt > 0)
+    // {
+    //     rtk->sol.stat = SOLQ_FLOAT;
+    // }
     for (i = 0; i < MAXSAT; i++)
     {
         rtk->ssat[i].ddl = rtk->ssat[i].ddlcru;

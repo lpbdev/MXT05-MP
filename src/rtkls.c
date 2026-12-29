@@ -470,7 +470,7 @@ static int rescode(
         }
     }
 
-    trace(2, "rescode, m, %d, nf, %d, ns,%d,opt->nf, %d, flag,%d\n", m, nf, ns, opt->nf, flag);
+    trace(2, "rescode, m, %d, nf, %d, ns,%d,opt->nf, %d, flag,%d,stat,%d\n", m, nf, ns, opt->nf, flag,rtk->sol.stat);
     trace(2, "v=\n");
     tracemat(2, v, 1, ns * nf, 8, 4);
     // printf("----------------------------\n");

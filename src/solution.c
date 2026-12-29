@@ -714,9 +714,9 @@ static int outenu_dynamic(
     if (sol->stat != SOLQ_FIX || rtk->sol.ns[1] < rtk->opt.minFixSat)
     {
         trace(
-            2, "warnning:stat=%d nfix=%d ns[0]=%d ns[1]=%d sumPostCarV=%.2f,stat,%d,ns1,%d\n",
+            2, "warnning:stat=%d nfix=%d ns[0]=%d ns[1]=%d sumPostCarV=%.2f,stat,%d,ns1,%d,minFixSat,%d\n",
             sol->stat, rtk->nfix, rtk->sol.ns[0], rtk->sol.ns[1], rtk->sumPostCarV, sol->stat,
-            rtk->sol.ns[1]
+            rtk->sol.ns[1],rtk->opt.minFixSat
         );
         trace(
             2,
