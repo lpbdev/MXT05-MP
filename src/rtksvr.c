@@ -698,15 +698,15 @@ static int decodeConfig(rtksvr_t* svr, cfgopt_t* cfgOpt, char* buff)
         strcpy(idStr, json_data_tmp->valuestring);
     }
 
-    // json_data_tmp = cJSON_GetObjectItem(json, "timeInterval");
-    // if (json_data_tmp == NULL) {
-    //     printf("timeInterval json_data_tmp is null\n");
-    //     cJSON_Delete(json);
-    //     sprintf(ackBuff, "ack,%s,timeInterval,failed;\n", idStr);
-    //     strwrite(&svr->stream[2], (uint8_t*)ackBuff, strlen(ackBuff));
-    //     return 0;
-    // }
-    // cfgOpt->timeInterval = json_data_tmp->valueint;
+    json_data_tmp = cJSON_GetObjectItem(json, "timeInterval");
+    if (json_data_tmp == NULL) {
+        printf("timeInterval json_data_tmp is null\n");
+        cJSON_Delete(json);
+        sprintf(ackBuff, "ack,%s,timeInterval,failed;\n", idStr);
+        strwrite(&svr->stream[2], (uint8_t*)ackBuff, strlen(ackBuff));
+        return 0;
+    }
+    cfgOpt->timeInterval = json_data_tmp->valueint;
 
     json_data_tmp = cJSON_GetObjectItem(json, "freq");
     if (json_data_tmp == NULL)
