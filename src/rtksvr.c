@@ -2258,6 +2258,11 @@ static void* rtksvrthread(void* arg)
                     }
                     //}
                     /* OUTPUT Pos Infomation */
+                    if(svr->rtk.opt.senceopt==1){
+                        iniEnuFlag = 1;
+                    }
+                    trace(2, "iniEnuFlag,%d\n",iniEnuFlag);
+
                     memset(buff, 0, DEBUG_BUFF_LEN);
                     pbuff = buff;
                     outDnyResult(svr, &pbuff, s1, iniEnuFlag, 0);
